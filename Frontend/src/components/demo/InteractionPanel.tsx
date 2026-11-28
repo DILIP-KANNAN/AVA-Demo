@@ -17,6 +17,7 @@ import type { DemoEngine } from '@/hooks/useDemoEngine';
 import { useSpeechInput } from '@/hooks/useSpeechInput';
 import { languages } from '@/config/demoTasks';
 import { siteConfig } from '@/config/siteConfig';
+import { triggerDownload } from '@/components/layout/DownloadToast';
 
 const accentRing = 'shadow-chunk-teal';
 
@@ -480,7 +481,15 @@ export function InteractionPanel({ engine }: { engine: DemoEngine }) {
       <p className="text-center font-mono text-[10px] leading-snug text-ink-muted">
         Everything on this screen is a local simulation. This website has no access to any Android
         device, files or applications. Get the real thing at the{' '}
-        <a href={siteConfig.links.androidApp} target="_blank" rel="noreferrer" className="underline">
+        <a
+          href={siteConfig.links.androidApp}
+          download="AVA.apk"
+          onClick={(e) => {
+            e.preventDefault();
+            triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+          }}
+          className="underline font-bold text-ink hover:text-teal"
+        >
           Android app
         </a>
         .

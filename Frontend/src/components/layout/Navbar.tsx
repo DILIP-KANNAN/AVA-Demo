@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, X, Sparkles } from 'lucide-react';
 import { siteConfig } from '@/config/siteConfig';
+import { triggerDownload } from '@/components/layout/DownloadToast';
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -43,8 +44,11 @@ export function Navbar() {
           ))}
           <a
             href={siteConfig.links.androidApp}
-            target="_blank"
-            rel="noreferrer"
+            download="AVA.apk"
+            onClick={(e) => {
+              e.preventDefault();
+              triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+            }}
             className="chunk-btn ml-3 bg-tangerine px-4 py-2 text-xs text-white"
           >
             <Sparkles size={13} /> Get AVA
@@ -76,8 +80,12 @@ export function Navbar() {
           ))}
           <a
             href={siteConfig.links.androidApp}
-            target="_blank"
-            rel="noreferrer"
+            download="AVA.apk"
+            onClick={(e) => {
+              e.preventDefault();
+              setOpen(false);
+              triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+            }}
             className="chunk-btn mt-2 w-full bg-tangerine text-xs text-white"
           >
             <Sparkles size={13} /> Get AVA

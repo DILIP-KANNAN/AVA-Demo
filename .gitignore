@@ -35,3 +35,8 @@ Thumbs.db
 # Tooling cache
 .bolt
 Frontend/.bolt
+
+# Large application binary
+*.apk
+Frontend/public/*.apk
+

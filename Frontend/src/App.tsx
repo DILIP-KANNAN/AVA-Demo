@@ -6,6 +6,7 @@ import { ModulesSection } from '@/components/sections/ModulesSection';
 import { ResearchSection } from '@/components/sections/ResearchSection';
 import { PrivacySection } from '@/components/sections/PrivacySection';
 import { ShowcaseSection, Footer } from '@/components/sections/ShowcaseSection';
+import { DownloadToast } from '@/components/layout/DownloadToast';
 import { useDemoEngine } from '@/hooks/useDemoEngine';
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
         <ShowcaseSection />
       </main>
       <Footer />
+      <DownloadToast />
     </div>
   );
 }

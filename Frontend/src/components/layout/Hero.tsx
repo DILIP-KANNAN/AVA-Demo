@@ -2,6 +2,7 @@ import { Bot, Play } from 'lucide-react';
 import { useState } from 'react';
 import { siteConfig } from '@/config/siteConfig';
 import { VideoModal } from '@/components/layout/VideoModal';
+import { triggerDownload } from '@/components/layout/DownloadToast';
 
 function Blob({ className }: { className: string }) {
   return <span aria-hidden="true" className={`pointer-events-none absolute ${className}`} />;
@@ -59,8 +60,11 @@ export function Hero() {
         <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <a
             href={siteConfig.links.androidApp}
-            target="_blank"
-            rel="noreferrer"
+            download="AVA.apk"
+            onClick={(e) => {
+              e.preventDefault();
+              triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+            }}
             className="chunk-btn w-full bg-tangerine px-8 py-4 text-base text-white sm:w-auto"
           >
             <Bot size={20} /> Download Android App

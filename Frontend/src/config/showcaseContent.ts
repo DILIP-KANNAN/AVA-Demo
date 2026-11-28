@@ -12,9 +12,9 @@ export const showcaseItems: ShowcaseItem[] = [
     id: 'paper',
     title: 'Research Paper & Literature Review',
     description:
-      'Full paper covering the agentic architecture, on-device inference choices and the linguistic evaluation methodology. Placeholder summary — replace in the content config.',
-    link: '#',
-    linkLabel: 'Read the paper',
+      'HOTMOBILE research reference covering the agentic architecture, on-device inference choices and the linguistic evaluation methodology for AVA.',
+    link: '/AVA-HOTMOBILE.pdf',
+    linkLabel: 'Read Research Paper (PDF)',
     accent: 'teal',
   },
   {
@@ -57,8 +57,8 @@ export const showcaseItems: ShowcaseItem[] = [
     id: 'github',
     title: 'GitHub Repository',
     description:
-      'Source code, issue tracker and release builds for the research prototype. Placeholder summary — replace in the content config.',
-    link: '#',
+      'Official source code repository, documentation, and architecture for the AVA AI Operating Layer.',
+    link: 'https://github.com/DILIP-KANNAN/AVA-Operating-layer',
     linkLabel: 'Open GitHub',
     accent: 'teal',
   },

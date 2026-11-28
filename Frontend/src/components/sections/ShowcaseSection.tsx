@@ -2,6 +2,7 @@ import { ArrowUpRight, Bot, Github, Mail, Play } from 'lucide-react';
 import { SectionHeading } from '@/components/layout/SectionHeading';
 import { showcaseItems } from '@/config/showcaseContent';
 import { siteConfig } from '@/config/siteConfig';
+import { triggerDownload } from '@/components/layout/DownloadToast';
 
 const accentStyles = {
   teal: 'hover:shadow-chunk-teal',
@@ -67,8 +68,11 @@ export function ShowcaseSection() {
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a
             href={siteConfig.links.androidApp}
-            target="_blank"
-            rel="noreferrer"
+            download="AVA.apk"
+            onClick={(e) => {
+              e.preventDefault();
+              triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+            }}
             className="chunk-btn bg-navy px-8 py-4 text-sm text-cream-100"
           >
             <Bot size={17} /> Download Android App

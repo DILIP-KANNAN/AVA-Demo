@@ -16,11 +16,11 @@ export const siteConfig = {
   },
   links: {
     // Configure the download and media destinations here.
-    androidApp: 'https://github.com/ava-project/ava-android/releases',
+    androidApp: '/AVA.apk',
     demoVideo: 'https://www.youtube.com/watch?v=demo-placeholder',
     demoVideoEmbed: '', // Optional: if set, the video opens in an in-page modal.
-    github: 'https://github.com/ava-project/ava',
-    researchPaper: '#',
+    github: 'https://github.com/DILIP-KANNAN/AVA-Operating-layer',
+    researchPaper: '/AVA-HOTMOBILE.pdf',
     architectureDoc: '#',
     implementationDoc: '#',
     linguisticModuleEval: '#',
