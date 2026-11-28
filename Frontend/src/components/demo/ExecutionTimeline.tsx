@@ -53,9 +53,9 @@ function StepCard({
       {index !== 0 && (
         <span
           aria-hidden="true"
-          className={`absolute left-[13px] top-0 h-full w-[3px] ${
-            status === 'pending' ? 'bg-navy/15' : 'bg-navy/40'
-          } -translate-y-full`}
+          className={`absolute left-[13px] -top-3 h-4 w-[3px] ${
+            status === 'pending' ? 'bg-navy/20' : 'bg-navy/60'
+          }`}
         />
       )}
       <span

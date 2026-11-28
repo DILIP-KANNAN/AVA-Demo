@@ -30,10 +30,15 @@ function DeviceOverlay({ engine }: { engine: DemoEngine }) {
 
   if (overlay === 'final' && phase === 'done') {
     return (
-      <div className="absolute inset-x-3 bottom-3 flex items-start gap-2 rounded-xl border-[3px] border-teal-dark bg-white p-2.5 shadow-chunk-teal">
-        <Volume2 size={16} className="mt-0.5 shrink-0 text-teal-dark" />
-        <p className="text-[10px] font-semibold leading-snug text-ink">
-          Speaking response… (simulated audio)
+      <div className="absolute inset-x-2 bottom-2 flex flex-col gap-1 rounded-xl border-[3px] border-teal-dark bg-white p-2 shadow-chunk-teal z-20">
+        <div className="flex items-center gap-1.5 text-teal-dark">
+          <Volume2 size={14} className="shrink-0 animate-bounce" />
+          <p className="font-mono text-[9px] uppercase tracking-wider font-bold">
+            AVA Spoken Audio (Live TTS)
+          </p>
+        </div>
+        <p className="text-[10px] font-semibold leading-snug text-ink line-clamp-3">
+          "{engine.task.finalResponse[engine.lang]}"
         </p>
       </div>
     );
@@ -44,7 +49,7 @@ function DeviceOverlay({ engine }: { engine: DemoEngine }) {
 
 export function DemoSection({ engine }: { engine: DemoEngine }) {
   return (
-    <section id="demo" className="relative mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6">
+    <section id="demo" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 clear-both">
       <div className="mb-10 text-center">
         <span className="sticker -rotate-2 bg-mustard">Live demo · simulated on this page</span>
         <h2 className="mt-4 font-display text-3xl uppercase leading-tight text-ink sm:text-4xl">
@@ -56,7 +61,7 @@ export function DemoSection({ engine }: { engine: DemoEngine }) {
         </p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-10">
+      <div className="grid gap-8 items-start lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-10">
         {/* Left: simulated device */}
         <div className="lg:sticky lg:top-24 lg:self-start">
           <SimulatedPhone
@@ -64,6 +69,7 @@ export function DemoSection({ engine }: { engine: DemoEngine }) {
             focus={engine.currentFocus}
             overlay={<DeviceOverlay engine={engine} />}
             wifiEnabled={engine.wifiEnabled}
+            bluetoothEnabled={engine.bluetoothEnabled}
             volumeLevel={engine.volumeLevel}
             toastMessage={engine.toastMessage}
             showVolumeSlider={engine.showVolumeSlider}

@@ -12,6 +12,7 @@ import {
   Wifi,
   WifiOff,
   Volume2,
+  Bluetooth,
   BatteryFull,
   SignalHigh,
   Mic,
@@ -26,13 +27,24 @@ type ScreenProps = { overlay: string };
 
 /* ---------- Status bar ---------- */
 
-function StatusBar({ wifiEnabled }: { wifiEnabled?: boolean }) {
+function StatusBar({
+  wifiEnabled,
+  bluetoothEnabled,
+}: {
+  wifiEnabled?: boolean;
+  bluetoothEnabled?: boolean;
+}) {
   const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   return (
     <div className="flex items-center justify-between bg-navy px-4 py-1.5 font-mono text-[10px] text-cream-100">
       <span>{time}</span>
       <span className="flex items-center gap-1.5" aria-hidden="true">
         <SignalHigh size={11} />
+        {bluetoothEnabled && (
+          <span title="Bluetooth Connected" className="text-teal animate-pulse">
+            <Bluetooth size={10} />
+          </span>
+        )}
         {wifiEnabled ? (
           <span title="Wi-Fi Active (Connected)" className="text-teal animate-pulse">
             <Wifi size={11} />
@@ -327,6 +339,7 @@ export function SimulatedPhone({
   focus,
   overlay,
   wifiEnabled = false,
+  bluetoothEnabled = false,
   volumeLevel = 50,
   toastMessage = null,
   showVolumeSlider = false,
@@ -336,6 +349,7 @@ export function SimulatedPhone({
   focus: string;
   overlay: ReactNode;
   wifiEnabled?: boolean;
+  bluetoothEnabled?: boolean;
   volumeLevel?: number;
   toastMessage?: string | null;
   showVolumeSlider?: boolean;
@@ -349,7 +363,7 @@ export function SimulatedPhone({
         </div>
         <div className="mt-2 aspect-[9/17] overflow-hidden rounded-t-[1.4rem] bg-cream-100">
           <div className="flex h-full flex-col">
-            <StatusBar wifiEnabled={wifiEnabled} />
+            <StatusBar wifiEnabled={wifiEnabled} bluetoothEnabled={bluetoothEnabled} />
             <div className="relative flex-1 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-b from-teal/80 to-teal-dark/80">
                 <PhoneScreenContent screen={screen} />
