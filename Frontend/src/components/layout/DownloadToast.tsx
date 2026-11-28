@@ -6,6 +6,10 @@ export function triggerDownload(url: string = siteConfig.links.androidApp, filen
   const link = document.createElement('a');
   link.href = url;
   link.setAttribute('download', filename);
+  if (url.startsWith('http')) {
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+  }
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
