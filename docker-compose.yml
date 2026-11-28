@@ -1,0 +1,11 @@
+services:
+  ava-demo:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: ava-demo-site
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production

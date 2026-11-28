@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream-50 text-ink font-sans antialiased;
+  }
+  ::selection {
+    @apply bg-mustard text-navy;
+  }
+  :focus-visible {
+    outline: 3px solid #e76f51;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .sticker {
+    @apply inline-block border-[3px] border-navy bg-white px-3 py-1 text-xs font-bold uppercase tracking-widest shadow-chunk-sm;
+  }
+  .chunk-card {
+    @apply rounded-2xl border-[3px] border-navy bg-white shadow-chunk;
+  }
+  .chunk-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border-[3px] border-navy px-6 py-3 font-display text-sm uppercase tracking-wide shadow-chunk transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-chunk-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-chunk-sm disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-x-0 disabled:hover:translate-y-0;
+  }
+  .tape {
+    @apply absolute h-6 w-24 bg-mustard/80 shadow-sm;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
