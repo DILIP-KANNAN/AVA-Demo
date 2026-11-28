@@ -1,0 +1,6 @@
+# Large binaries exceeding Vercel 100MB limit
+*.apk
+Frontend/public/*.apk
+Frontend/dist/*.apk
+Backend
+AVA_docs

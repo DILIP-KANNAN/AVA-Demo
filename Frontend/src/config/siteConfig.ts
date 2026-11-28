@@ -16,7 +16,7 @@ export const siteConfig = {
   },
   links: {
     // Configure the download and media destinations here.
-    androidApp: '/AVA.apk',
+    androidApp: 'https://github.com/DILIP-KANNAN/AVA-Operating-layer/releases',
     demoVideo: 'https://www.youtube.com/watch?v=demo-placeholder',
     demoVideoEmbed: '', // Optional: if set, the video opens in an in-page modal.
     github: 'https://github.com/DILIP-KANNAN/AVA-Operating-layer',

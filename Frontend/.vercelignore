@@ -1,0 +1,4 @@
+# Large binaries exceeding Vercel 100MB limit
+*.apk
+public/*.apk
+dist/*.apk

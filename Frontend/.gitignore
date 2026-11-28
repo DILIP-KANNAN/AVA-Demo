@@ -26,3 +26,6 @@ dist-ssr
 *.apk
 public/*.apk
 
+
+.vercel
+.env*
