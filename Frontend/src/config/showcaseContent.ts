@@ -21,8 +21,8 @@ export const showcaseItems: ShowcaseItem[] = [
     id: 'architecture',
     title: 'Project Architecture',
     description:
-      'Diagrammed walkthrough of the reasoning engine, capability registry and execution monitor. Placeholder summary — replace in the content config.',
-    link: '#',
+      'Interactive walkthrough of the AVA layered system architecture — 5 layers from voice input to feedback loop, with reasoning engine, capability registry and execution monitor.',
+    link: '#architecture',
     linkLabel: 'View architecture',
     accent: 'tangerine',
   },

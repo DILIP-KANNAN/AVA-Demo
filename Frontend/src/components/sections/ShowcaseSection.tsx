@@ -41,8 +41,8 @@ export function ShowcaseSection() {
             <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">{item.description}</p>
             <a
               href={item.link}
-              target="_blank"
-              rel="noreferrer"
+              target={item.link.startsWith('#') ? '_self' : '_blank'}
+              rel={item.link.startsWith('#') ? undefined : 'noreferrer'}
               className="mt-4 inline-flex items-center gap-1.5 self-start rounded-lg border-[3px] border-navy bg-cream-100 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink shadow-chunk-sm transition-all hover:-translate-y-0.5 hover:bg-mustard-100"
             >
               {item.id === 'github' ? <Github size={13} /> : item.id === 'video' ? <Play size={13} /> : <ArrowUpRight size={13} />}
