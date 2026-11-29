@@ -26,6 +26,8 @@ import {
   BatteryCharging,
   Layers,
   Activity,
+  Square,
+  RotateCcw,
 } from 'lucide-react';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -46,6 +48,136 @@ interface NodeDef {
   fullDesc: string;
   techDetail?: string;
   subItems?: SubItem[];
+}
+
+// ─── Flow Animation Scenarios ─────────────────────────────────────────────────
+
+type ScenarioKey = 'fast' | 'deep' | 'recovery';
+
+interface FlowStep {
+  nodeId: string;
+  edgeId?: string;
+  status: string;
+  durationMs: number;
+}
+
+const SCENARIOS: Record<ScenarioKey, { label: string; steps: FlowStep[] }> = {
+  fast: {
+    label: 'Fast Path',
+    steps: [
+      { nodeId: 'user-goal', status: 'Input: "Wi-Fi off pannu" (Tanglish)', durationMs: 650 },
+      { edgeId: 'l1-1', nodeId: 'ldm', status: 'LDM: intent=WIFI_OFF · conf=0.96', durationMs: 750 },
+      { edgeId: 'l1-l2', nodeId: 'task-router', status: 'Task Router: simple deterministic command', durationMs: 650 },
+      { edgeId: 'l2-fast', nodeId: 'fast-path', status: 'Fast Path: regex WIFI_SET(false) · 11 ms', durationMs: 700 },
+      { edgeId: 'l2-m1', nodeId: 'local-reasoning', status: 'Plan: [disable_wifi] + Tanglish reply', durationMs: 700 },
+      { edgeId: 'l2-l3', nodeId: 'capability-registry', status: 'Registry: Connectivity → Wi-Fi matched', durationMs: 700 },
+      { edgeId: 'l3-1', nodeId: 'capability-validation', status: 'Validation: permission granted · low risk', durationMs: 700 },
+      { edgeId: 'l3-l4', nodeId: 'kotlin-modules', status: 'AVAWifiModule.setWifiEnabled(false)', durationMs: 650 },
+      { edgeId: 'l4-1', nodeId: 'android-os', status: 'Android WifiManager state updated', durationMs: 700 },
+      { edgeId: 'l4-l5', nodeId: 'state-observation', status: 'State Observer: wifiState = DISABLED', durationMs: 650 },
+      { edgeId: 'l5-1', nodeId: 'verification', status: 'Verification: expected OFF == actual OFF', durationMs: 650 },
+      { edgeId: 'l5-2', nodeId: 'success-diamond', status: 'Success? → YES', durationMs: 550 },
+      { edgeId: 'l5-yes', nodeId: 'task-completed', status: 'Task Completed: local memory updated', durationMs: 700 },
+      { edgeId: 'l2-l1', nodeId: 'voice-reply', status: 'Voice Reply: "Wi-Fi off pannitten"', durationMs: 1100 },
+    ],
+  },
+  deep: {
+    label: 'Deep Path (LLM)',
+    steps: [
+      { nodeId: 'user-goal', status: 'Input: "Movie mode set pannu"', durationMs: 650 },
+      { edgeId: 'l1-1', nodeId: 'ldm', status: 'LDM: multi-intent goal · conf=0.84', durationMs: 750 },
+      { edgeId: 'l1-l2', nodeId: 'task-router', status: 'Task Router: complex goal → Deep Path', durationMs: 650 },
+      { edgeId: 'l2-deep', nodeId: 'deep-path', status: 'Deep Path (Qwen3-4B): decomposing steps', durationMs: 850 },
+      { edgeId: 'l2-m2', nodeId: 'local-reasoning', status: 'Plan: [dim_brightness, enable_dnd, vol_70]', durationMs: 750 },
+      { edgeId: 'l2-l3', nodeId: 'capability-registry', status: 'Registry: Device Control capabilities matched', durationMs: 700 },
+      { edgeId: 'l3-1', nodeId: 'capability-validation', status: 'Validation: 3/3 actions permitted', durationMs: 700 },
+      { edgeId: 'l3-l4', nodeId: 'kotlin-modules', status: 'AVASettingsModule executing 3 steps', durationMs: 700 },
+      { edgeId: 'l4-1', nodeId: 'android-os', status: 'Android Display + Audio + DND updated', durationMs: 700 },
+      { edgeId: 'l4-l5', nodeId: 'state-observation', status: 'State Observer: reading updated settings', durationMs: 650 },
+      { edgeId: 'l5-1', nodeId: 'verification', status: 'Verification: all 3 outcomes matched', durationMs: 650 },
+      { edgeId: 'l5-2', nodeId: 'success-diamond', status: 'Success? → YES', durationMs: 550 },
+      { edgeId: 'l5-yes', nodeId: 'task-completed', status: 'Task Completed: memory updated', durationMs: 700 },
+      { edgeId: 'l2-l1', nodeId: 'voice-reply', status: 'Voice Reply: "Movie mode ready!"', durationMs: 1100 },
+    ],
+  },
+  recovery: {
+    label: 'Recovery Loop',
+    steps: [
+      { nodeId: 'user-goal', status: 'Input: "Bluetooth connect pannu"', durationMs: 600 },
+      { edgeId: 'l1-1', nodeId: 'ldm', status: 'LDM: intent=BT_CONNECT', durationMs: 650 },
+      { edgeId: 'l1-l2', nodeId: 'task-router', status: 'Task Router: Fast Path', durationMs: 600 },
+      { edgeId: 'l2-fast', nodeId: 'fast-path', status: 'Fast Path: BT_CONNECT()', durationMs: 600 },
+      { edgeId: 'l2-m1', nodeId: 'local-reasoning', status: 'Plan: [connect_bt_device]', durationMs: 600 },
+      { edgeId: 'l2-l3', nodeId: 'capability-registry', status: 'Registry: Connectivity → Bluetooth', durationMs: 600 },
+      { edgeId: 'l3-1', nodeId: 'capability-validation', status: 'Validation: BLUETOOTH_CONNECT ok', durationMs: 600 },
+      { edgeId: 'l3-l4', nodeId: 'kotlin-modules', status: 'AVABluetoothModule.connect()', durationMs: 600 },
+      { edgeId: 'l4-1', nodeId: 'android-os', status: 'BluetoothAdapter: device unreachable', durationMs: 650 },
+      { edgeId: 'l4-l5', nodeId: 'state-observation', status: 'State Observer: connected = false', durationMs: 650 },
+      { edgeId: 'l5-1', nodeId: 'verification', status: 'Verification: mismatch detected', durationMs: 650 },
+      { edgeId: 'l5-2', nodeId: 'success-diamond', status: 'Success? → NO', durationMs: 600 },
+      { edgeId: 'l5-no', nodeId: 'recovery-controller', status: 'Recovery: replanning (ask / retry)', durationMs: 750 },
+      { edgeId: 'l5-l2-loop', nodeId: 'local-reasoning', status: 'Revised Plan: prompt user to pair device', durationMs: 750 },
+      { edgeId: 'l2-l1', nodeId: 'voice-reply', status: 'Voice Reply: "Device range-la illa, check pannunga"', durationMs: 1100 },
+    ],
+  },
+};
+
+function TravelingPacket({
+  pathD,
+  color,
+  durationMs,
+}: {
+  pathD: string;
+  color: string;
+  durationMs: number;
+}) {
+  const pathRef = useRef<SVGPathElement | null>(null);
+  const [pos, setPos] = useState<Point | null>(null);
+
+  useEffect(() => {
+    const el = pathRef.current;
+    if (!el) return;
+    const total = el.getTotalLength();
+    if (!total) return;
+
+    let rafId = 0;
+    const start = performance.now();
+    const travelMs = Math.max(260, Math.min(durationMs * 0.72, 520));
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / travelMs);
+      // easeInOutCubic
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const pt = el.getPointAtLength(eased * total);
+      setPos({ x: pt.x, y: pt.y });
+      if (t < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [pathD, durationMs]);
+
+  return (
+    <g>
+      <path
+        ref={pathRef}
+        d={pathD}
+        fill="none"
+        stroke={color}
+        strokeWidth={3}
+        strokeLinejoin="round"
+        strokeOpacity={0.85}
+      />
+      {pos && (
+        <g transform={`translate(${pos.x}, ${pos.y})`}>
+          <circle r={9} fill={color} fillOpacity={0.25} />
+          <circle r={5} fill={color} stroke="#ffffff" strokeWidth={1.8} />
+        </g>
+      )}
+    </g>
+  );
 }
 
 // ─── Node Definitions ─────────────────────────────────────────────────────────
@@ -720,6 +852,8 @@ function NodeCard({
   borderClass,
   selected,
   onSelect,
+  activeFlow = false,
+  visitedFlow = false,
   compact = false,
   className = '',
 }: {
@@ -728,6 +862,8 @@ function NodeCard({
   borderClass: string;
   selected: boolean;
   onSelect: (id: string) => void;
+  activeFlow?: boolean;
+  visitedFlow?: boolean;
   compact?: boolean;
   className?: string;
 }) {
@@ -740,10 +876,22 @@ function NodeCard({
       type="button"
       data-node={id}
       onClick={() => onSelect(selected ? '' : id)}
-      className={`group relative flex items-center gap-2.5 rounded-xl border bg-white text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${borderClass} ${
-        selected ? 'ring-2 ring-navy ring-offset-1' : ''
+      className={`group relative flex items-center gap-2.5 rounded-xl border bg-white text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${borderClass} ${
+        activeFlow
+          ? 'z-30 scale-[1.03] ring-2 ring-[#f57c1f] ring-offset-2 shadow-lg'
+          : visitedFlow
+            ? 'ring-1 ring-[#1e8e5a]/50 bg-[#f0fdf4]/40'
+            : selected
+              ? 'ring-2 ring-navy ring-offset-1'
+              : ''
       } ${compact ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${className}`}
     >
+      {activeFlow && (
+        <span className="absolute -right-1 -top-1 flex h-3 w-3">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f57c1f] opacity-75" />
+          <span className="relative inline-flex h-3 w-3 rounded-full bg-[#f57c1f]" />
+        </span>
+      )}
       <div
         className={`flex shrink-0 items-center justify-center rounded-lg text-white ${iconBg} ${
           compact ? 'h-7 w-7' : 'h-8 w-8'
@@ -763,8 +911,60 @@ function NodeCard({
 
 export function ArchitecturePage() {
   const [selected, setSelected] = useState('');
+  const [scenario, setScenario] = useState<ScenarioKey>('fast');
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [stepIndex, setStepIndex] = useState(-1);
   const diagramRef = useRef<HTMLDivElement | null>(null);
   const { paths, size } = useDiagramConnectors(diagramRef);
+
+  const steps = SCENARIOS[scenario].steps;
+  const currentStep = stepIndex >= 0 && stepIndex < steps.length ? steps[stepIndex] : null;
+  const activeNodeId = currentStep?.nodeId ?? '';
+  const activeEdgeId = currentStep?.edgeId ?? '';
+  const visitedNodes = new Set(
+    stepIndex >= 0 ? steps.slice(0, stepIndex + 1).map((s) => s.nodeId) : []
+  );
+  const visitedEdges = new Set(
+    stepIndex >= 0
+      ? steps
+          .slice(0, stepIndex + 1)
+          .map((s) => s.edgeId)
+          .filter((id): id is string => Boolean(id))
+      : []
+  );
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (stepIndex < 0) {
+      setStepIndex(0);
+      return;
+    }
+    if (stepIndex >= steps.length - 1) {
+      const doneTimer = setTimeout(() => setIsPlaying(false), steps[stepIndex].durationMs);
+      return () => clearTimeout(doneTimer);
+    }
+    const timer = setTimeout(() => {
+      setStepIndex((i) => i + 1);
+    }, steps[stepIndex].durationMs);
+    return () => clearTimeout(timer);
+  }, [isPlaying, stepIndex, steps]);
+
+  const handleStartFlow = () => {
+    setSelected('');
+    setStepIndex(0);
+    setIsPlaying(true);
+  };
+
+  const handleStopFlow = () => {
+    setIsPlaying(false);
+    setStepIndex(-1);
+  };
+
+  const handleScenarioChange = (next: ScenarioKey) => {
+    setScenario(next);
+    setIsPlaying(false);
+    setStepIndex(-1);
+  };
 
   const handleBack = () => {
     window.location.hash = '';
@@ -778,7 +978,7 @@ export function ArchitecturePage() {
     <div className="flex min-h-screen flex-col bg-[#f8fafc] text-slate-900 lg:h-screen lg:overflow-hidden">
       {/* ── Top Bar ── */}
       <header className="shrink-0 border-b border-slate-200 bg-white px-4 py-2">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -791,19 +991,69 @@ export function ArchitecturePage() {
               AVA — Layered System Architecture
             </h1>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[10px] text-slate-500 md:inline-block">
-              Click any block to inspect
-            </span>
-            <p className="hidden text-[11px] font-medium text-slate-500 sm:block">
-              Tamil / English / Tanglish voice assistant · on-device Android
-            </p>
+
+          {/* Live Flow Controls */}
+          <div className="flex flex-wrap items-center gap-2">
+            {currentStep && (
+              <div className="hidden items-center gap-1.5 rounded-full border border-[#f57c1f]/40 bg-[#fff7ed] px-2.5 py-1 text-[10.5px] font-semibold text-[#c2410c] xl:flex">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#f57c1f]" />
+                <span>
+                  Step {stepIndex + 1}/{steps.length}: {currentStep.status}
+                </span>
+              </div>
+            )}
+
+            <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              {(Object.keys(SCENARIOS) as ScenarioKey[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleScenarioChange(key)}
+                  className={`rounded-md px-2 py-1 text-[10px] font-bold transition-colors ${
+                    scenario === key
+                      ? 'bg-navy text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {SCENARIOS[key].label}
+                </button>
+              ))}
+            </div>
+
+            {isPlaying ? (
+              <button
+                type="button"
+                onClick={handleStopFlow}
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-navy bg-[#dc2626] px-3 py-1 font-display text-[11px] uppercase tracking-wide text-white shadow-chunk-sm transition-transform hover:-translate-y-0.5"
+              >
+                <Square size={11} fill="currentColor" /> Stop
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleStartFlow}
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-navy bg-[#1e8e5a] px-3 py-1 font-display text-[11px] uppercase tracking-wide text-white shadow-chunk-sm transition-transform hover:-translate-y-0.5"
+              >
+                {stepIndex >= 0 ? <RotateCcw size={12} /> : <Play size={12} fill="currentColor" />}
+                {stepIndex >= 0 ? 'Replay Flow' : 'Start Flow'}
+              </button>
+            )}
           </div>
         </div>
       </header>
 
       {/* ── Full-Viewport 5-Layer Architecture Canvas ── */}
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-3 py-2.5 lg:min-h-0 lg:px-5 lg:py-2">
+        {/* Compact live status bar on <xl screens when running */}
+        {currentStep && (
+          <div className="mb-1.5 flex items-center justify-center gap-2 rounded-lg border border-[#f57c1f]/40 bg-[#fff7ed] px-3 py-1 text-[11px] font-semibold text-[#c2410c] xl:hidden">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#f57c1f]" />
+            <span>
+              Step {stepIndex + 1}/{steps.length}: {currentStep.status}
+            </span>
+          </div>
+        )}
+
         <div
           ref={diagramRef}
           className="relative flex flex-1 flex-col justify-between gap-2.5 lg:min-h-0 lg:gap-2 lg:pr-7"
@@ -816,46 +1066,65 @@ export function ArchitecturePage() {
               height={size.h}
               viewBox={`0 0 ${size.w} ${size.h}`}
             >
-              {paths.map((p) => (
-                <g key={p.id}>
-                  <path
-                    d={p.d}
-                    fill="none"
-                    stroke={p.color}
-                    strokeWidth={1.6}
-                    strokeDasharray={p.dashed ? '4 3' : undefined}
-                    strokeLinejoin="round"
-                  />
-                  <polygon
-                    points="-6,-3.5 0,0 -6,3.5"
-                    fill={p.color}
-                    transform={`translate(${p.endX}, ${p.endY}) rotate(${p.angle})`}
-                  />
-                  {p.label && p.labelPos && (
-                    <g transform={`translate(${p.labelPos.x}, ${p.labelPos.y})`}>
-                      <rect
-                        x={-p.label.length * 2.85 - 5}
-                        y={-8}
-                        width={p.label.length * 5.7 + 10}
-                        height={15}
-                        rx={3}
-                        fill="#ffffff"
-                        fillOpacity={0.92}
+              {paths.map((p) => {
+                const isActive = p.id === activeEdgeId;
+                const isVisited = visitedEdges.has(p.id);
+                const strokeColor = isActive
+                  ? '#f57c1f'
+                  : isVisited
+                    ? '#1e8e5a'
+                    : p.color;
+                return (
+                  <g key={p.id}>
+                    <path
+                      d={p.d}
+                      fill="none"
+                      stroke={strokeColor}
+                      strokeWidth={isActive ? 2.6 : isVisited ? 2.1 : 1.6}
+                      strokeOpacity={stepIndex >= 0 && !isActive && !isVisited ? 0.35 : 1}
+                      strokeDasharray={p.dashed ? '4 3' : undefined}
+                      strokeLinejoin="round"
+                    />
+                    <polygon
+                      points="-6,-3.5 0,0 -6,3.5"
+                      fill={strokeColor}
+                      fillOpacity={stepIndex >= 0 && !isActive && !isVisited ? 0.35 : 1}
+                      transform={`translate(${p.endX}, ${p.endY}) rotate(${p.angle})`}
+                    />
+                    {isActive && currentStep && (
+                      <TravelingPacket
+                        key={`${p.id}-${stepIndex}`}
+                        pathD={p.d}
+                        color={p.id === 'l5-no' ? '#dc2626' : '#f57c1f'}
+                        durationMs={currentStep.durationMs}
                       />
-                      <text
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        fill={p.color === '#475569' ? '#334155' : p.color}
-                        fontSize="9.5"
-                        fontWeight="600"
-                        fontFamily="ui-sans-serif, system-ui, sans-serif"
-                      >
-                        {p.label}
-                      </text>
-                    </g>
-                  )}
-                </g>
-              ))}
+                    )}
+                    {p.label && p.labelPos && (
+                      <g transform={`translate(${p.labelPos.x}, ${p.labelPos.y})`}>
+                        <rect
+                          x={-p.label.length * 2.85 - 5}
+                          y={-8}
+                          width={p.label.length * 5.7 + 10}
+                          height={15}
+                          rx={3}
+                          fill="#ffffff"
+                          fillOpacity={0.94}
+                        />
+                        <text
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fill={isActive ? '#c2410c' : p.color === '#475569' ? '#334155' : p.color}
+                          fontSize="9.5"
+                          fontWeight={isActive ? '700' : '600'}
+                          fontFamily="ui-sans-serif, system-ui, sans-serif"
+                        >
+                          {p.label}
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
             </svg>
           )}
 
@@ -875,6 +1144,8 @@ export function ArchitecturePage() {
                 borderClass="border-[#e0486c]/50"
                 selected={selected === 'user-goal'}
                 onSelect={setSelected}
+                activeFlow={activeNodeId === 'user-goal'}
+                visitedFlow={visitedNodes.has('user-goal')}
               />
               <NodeCard
                 id="ldm"
@@ -882,6 +1153,8 @@ export function ArchitecturePage() {
                 borderClass="border-[#e0486c]/50"
                 selected={selected === 'ldm'}
                 onSelect={setSelected}
+                activeFlow={activeNodeId === 'ldm'}
+                visitedFlow={visitedNodes.has('ldm')}
               />
               <NodeCard
                 id="voice-reply"
@@ -889,6 +1162,8 @@ export function ArchitecturePage() {
                 borderClass="border-[#e0486c]/50"
                 selected={selected === 'voice-reply'}
                 onSelect={setSelected}
+                activeFlow={activeNodeId === 'voice-reply'}
+                visitedFlow={visitedNodes.has('voice-reply')}
               />
             </div>
           </section>
@@ -909,6 +1184,8 @@ export function ArchitecturePage() {
                 borderClass="border-[#f57c1f]/50"
                 selected={selected === 'task-router'}
                 onSelect={setSelected}
+                activeFlow={activeNodeId === 'task-router'}
+                visitedFlow={visitedNodes.has('task-router')}
               />
               <div className="flex flex-col gap-1.5">
                 <NodeCard
@@ -917,6 +1194,8 @@ export function ArchitecturePage() {
                   borderClass="border-[#f57c1f]/50"
                   selected={selected === 'fast-path'}
                   onSelect={setSelected}
+                  activeFlow={activeNodeId === 'fast-path'}
+                  visitedFlow={visitedNodes.has('fast-path')}
                   compact
                 />
                 <NodeCard
@@ -925,6 +1204,8 @@ export function ArchitecturePage() {
                   borderClass="border-[#f57c1f]/50"
                   selected={selected === 'deep-path'}
                   onSelect={setSelected}
+                  activeFlow={activeNodeId === 'deep-path'}
+                  visitedFlow={visitedNodes.has('deep-path')}
                   compact
                 />
               </div>
@@ -934,6 +1215,8 @@ export function ArchitecturePage() {
                 borderClass="border-[#f57c1f]/50"
                 selected={selected === 'local-reasoning'}
                 onSelect={setSelected}
+                activeFlow={activeNodeId === 'local-reasoning'}
+                visitedFlow={visitedNodes.has('local-reasoning')}
               />
             </div>
           </section>
@@ -955,10 +1238,22 @@ export function ArchitecturePage() {
                 onClick={() =>
                   setSelected(selected === 'capability-registry' ? '' : 'capability-registry')
                 }
-                className={`flex flex-col gap-1.5 rounded-xl border border-[#c69214]/60 bg-white px-3 py-2 text-left shadow-sm transition-all hover:shadow-md ${
-                  selected === 'capability-registry' ? 'ring-2 ring-navy ring-offset-1' : ''
+                className={`relative flex flex-col gap-1.5 rounded-xl border border-[#c69214]/60 bg-white px-3 py-2 text-left shadow-sm transition-all duration-200 hover:shadow-md ${
+                  activeNodeId === 'capability-registry'
+                    ? 'z-30 scale-[1.02] ring-2 ring-[#f57c1f] ring-offset-2 shadow-lg'
+                    : visitedNodes.has('capability-registry')
+                      ? 'ring-1 ring-[#1e8e5a]/50'
+                      : selected === 'capability-registry'
+                        ? 'ring-2 ring-navy ring-offset-1'
+                        : ''
                 }`}
               >
+                {activeNodeId === 'capability-registry' && (
+                  <span className="absolute -right-1 -top-1 flex h-3 w-3">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f57c1f] opacity-75" />
+                    <span className="relative inline-flex h-3 w-3 rounded-full bg-[#f57c1f]" />
+                  </span>
+                )}
                 <div className="flex items-center gap-2">
                   <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#c69214] text-white">
                     <Database size={13} />
@@ -999,6 +1294,8 @@ export function ArchitecturePage() {
                 borderClass="border-[#c69214]/60"
                 selected={selected === 'capability-validation'}
                 onSelect={setSelected}
+                activeFlow={activeNodeId === 'capability-validation'}
+                visitedFlow={visitedNodes.has('capability-validation')}
               />
             </div>
           </section>
@@ -1019,6 +1316,8 @@ export function ArchitecturePage() {
                 borderClass="border-[#1e8e5a]/50"
                 selected={selected === 'kotlin-modules'}
                 onSelect={setSelected}
+                activeFlow={activeNodeId === 'kotlin-modules'}
+                visitedFlow={visitedNodes.has('kotlin-modules')}
               />
 
               {/* Android OS container with 3 inner pills */}
@@ -1026,10 +1325,22 @@ export function ArchitecturePage() {
                 type="button"
                 data-node="android-os"
                 onClick={() => setSelected(selected === 'android-os' ? '' : 'android-os')}
-                className={`flex items-center gap-3 rounded-xl border border-[#1e8e5a]/50 bg-white px-3 py-2 text-left shadow-sm transition-all hover:shadow-md ${
-                  selected === 'android-os' ? 'ring-2 ring-navy ring-offset-1' : ''
+                className={`relative flex items-center gap-3 rounded-xl border border-[#1e8e5a]/50 bg-white px-3 py-2 text-left shadow-sm transition-all duration-200 hover:shadow-md ${
+                  activeNodeId === 'android-os'
+                    ? 'z-30 scale-[1.02] ring-2 ring-[#f57c1f] ring-offset-2 shadow-lg'
+                    : visitedNodes.has('android-os')
+                      ? 'ring-1 ring-[#1e8e5a]/50'
+                      : selected === 'android-os'
+                        ? 'ring-2 ring-navy ring-offset-1'
+                        : ''
                 }`}
               >
+                {activeNodeId === 'android-os' && (
+                  <span className="absolute -right-1 -top-1 flex h-3 w-3">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f57c1f] opacity-75" />
+                    <span className="relative inline-flex h-3 w-3 rounded-full bg-[#f57c1f]" />
+                  </span>
+                )}
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1e8e5a] text-white">
                   <Smartphone size={16} />
                 </div>
@@ -1075,6 +1386,8 @@ export function ArchitecturePage() {
                   borderClass="border-[#2b78c5]/50"
                   selected={selected === 'state-observation'}
                   onSelect={setSelected}
+                  activeFlow={activeNodeId === 'state-observation'}
+                  visitedFlow={visitedNodes.has('state-observation')}
                   compact
                 />
                 <NodeCard
@@ -1083,6 +1396,8 @@ export function ArchitecturePage() {
                   borderClass="border-[#2b78c5]/50"
                   selected={selected === 'verification'}
                   onSelect={setSelected}
+                  activeFlow={activeNodeId === 'verification'}
+                  visitedFlow={visitedNodes.has('verification')}
                   compact
                 />
 
@@ -1090,7 +1405,13 @@ export function ArchitecturePage() {
                 <div className="flex items-center justify-center py-1">
                   <div
                     data-node="success-diamond"
-                    className="flex h-12 w-12 rotate-45 items-center justify-center rounded-md border-2 border-[#2b78c5] bg-white shadow-sm"
+                    className={`flex h-12 w-12 rotate-45 items-center justify-center rounded-md border-2 border-[#2b78c5] bg-white shadow-sm transition-all duration-200 ${
+                      activeNodeId === 'success-diamond'
+                        ? 'scale-110 ring-2 ring-[#f57c1f] ring-offset-2 shadow-lg'
+                        : visitedNodes.has('success-diamond')
+                          ? 'ring-1 ring-[#1e8e5a]/60'
+                          : ''
+                    }`}
                   >
                     <span className="-rotate-45 text-[9.5px] font-bold text-slate-800">Success?</span>
                   </div>
@@ -1102,6 +1423,8 @@ export function ArchitecturePage() {
                   borderClass="border-[#1e8e5a]/60"
                   selected={selected === 'task-completed'}
                   onSelect={setSelected}
+                  activeFlow={activeNodeId === 'task-completed'}
+                  visitedFlow={visitedNodes.has('task-completed')}
                   compact
                 />
               </div>
@@ -1117,6 +1440,8 @@ export function ArchitecturePage() {
                   borderClass="border-[#dc2626]/60"
                   selected={selected === 'recovery-controller'}
                   onSelect={setSelected}
+                  activeFlow={activeNodeId === 'recovery-controller'}
+                  visitedFlow={visitedNodes.has('recovery-controller')}
                   compact
                 />
               </div>
