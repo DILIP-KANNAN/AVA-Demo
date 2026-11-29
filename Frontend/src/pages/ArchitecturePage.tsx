@@ -132,7 +132,13 @@ function TravelingPacket({
   durationMs: number;
 }) {
   const pathRef = useRef<SVGPathElement | null>(null);
-  const [pos, setPos] = useState<Point | null>(null);
+  const [points, setPoints] = useState<{
+    head: Point;
+    trail1: Point;
+    trail2: Point;
+    progressLen: number;
+    totalLen: number;
+  } | null>(null);
 
   useEffect(() => {
     const el = pathRef.current;
@@ -142,14 +148,24 @@ function TravelingPacket({
 
     let rafId = 0;
     const start = performance.now();
-    const travelMs = Math.max(260, Math.min(durationMs * 0.72, 520));
+    const travelMs = Math.max(380, Math.min(durationMs * 0.78, 620));
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / travelMs);
       // easeInOutCubic
       const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      const pt = el.getPointAtLength(eased * total);
-      setPos({ x: pt.x, y: pt.y });
+      const curLen = eased * total;
+      const t1Len = Math.max(0, curLen - 16);
+      const t2Len = Math.max(0, curLen - 30);
+
+      setPoints({
+        head: el.getPointAtLength(curLen),
+        trail1: el.getPointAtLength(t1Len),
+        trail2: el.getPointAtLength(t2Len),
+        progressLen: curLen,
+        totalLen: total,
+      });
+
       if (t < 1) {
         rafId = requestAnimationFrame(tick);
       }
@@ -161,20 +177,59 @@ function TravelingPacket({
 
   return (
     <g>
+      {/* Soft glowing aura along the entire active wire */}
+      <path
+        d={pathD}
+        fill="none"
+        stroke={color}
+        strokeWidth={6}
+        strokeLinejoin="round"
+        strokeOpacity={0.18}
+      />
+      {/* Base reference path for length measurement */}
       <path
         ref={pathRef}
         d={pathD}
         fill="none"
         stroke={color}
-        strokeWidth={3}
+        strokeWidth={2.6}
         strokeLinejoin="round"
-        strokeOpacity={0.85}
+        strokeOpacity={0.35}
       />
-      {pos && (
-        <g transform={`translate(${pos.x}, ${pos.y})`}>
-          <circle r={9} fill={color} fillOpacity={0.25} />
-          <circle r={5} fill={color} stroke="#ffffff" strokeWidth={1.8} />
-        </g>
+      {/* Progressive illuminated wire up to the packet */}
+      {points && (
+        <path
+          d={pathD}
+          fill="none"
+          stroke={color}
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={`${points.progressLen} ${points.totalLen}`}
+          filter="url(#flow-glow)"
+        />
+      )}
+      {points && (
+        <>
+          <circle
+            cx={points.trail2.x}
+            cy={points.trail2.y}
+            r={3}
+            fill={color}
+            fillOpacity={0.35}
+          />
+          <circle
+            cx={points.trail1.x}
+            cy={points.trail1.y}
+            r={4.2}
+            fill={color}
+            fillOpacity={0.65}
+          />
+          <g transform={`translate(${points.head.x}, ${points.head.y})`} filter="url(#flow-glow)">
+            <circle r={11} fill={color} fillOpacity={0.25} />
+            <circle r={6} fill={color} stroke="#ffffff" strokeWidth={2} />
+          </g>
+        </>
       )}
     </g>
   );
@@ -978,38 +1033,32 @@ export function ArchitecturePage() {
     <div className="flex min-h-screen flex-col bg-[#f8fafc] text-slate-900 lg:h-screen lg:overflow-hidden">
       {/* ── Top Bar ── */}
       <header className="shrink-0 border-b border-slate-200 bg-white px-4 py-2">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handleBack}
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-navy bg-cream-50 px-2.5 py-1 font-display text-[11px] uppercase tracking-wide text-ink shadow-chunk-sm transition-transform hover:-translate-y-0.5 hover:bg-mustard-100"
-            >
-              <ArrowLeft size={13} /> Back
-            </button>
-            <h1 className="text-sm font-extrabold tracking-tight text-slate-800 sm:text-base">
-              AVA — Layered System Architecture
-            </h1>
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr]">
+          {/* Left: Back & Title */}
+          <div className="flex items-center justify-between gap-3 lg:justify-start">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleBack}
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-navy bg-cream-50 px-2.5 py-1 font-display text-[11px] uppercase tracking-wide text-ink shadow-chunk-sm transition-transform hover:-translate-y-0.5 hover:bg-mustard-100"
+              >
+                <ArrowLeft size={13} /> Back
+              </button>
+              <h1 className="text-sm font-extrabold tracking-tight text-slate-800 sm:text-base">
+                AVA — Layered System Architecture
+              </h1>
+            </div>
           </div>
 
-          {/* Live Flow Controls */}
-          <div className="flex flex-wrap items-center gap-2">
-            {currentStep && (
-              <div className="hidden items-center gap-1.5 rounded-full border border-[#f57c1f]/40 bg-[#fff7ed] px-2.5 py-1 text-[10.5px] font-semibold text-[#c2410c] xl:flex">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[#f57c1f]" />
-                <span>
-                  Step {stepIndex + 1}/{steps.length}: {currentStep.status}
-                </span>
-              </div>
-            )}
-
+          {/* Center: Scenario Selector + Glowing Start Flow Button */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               {(Object.keys(SCENARIOS) as ScenarioKey[]).map((key) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => handleScenarioChange(key)}
-                  className={`rounded-md px-2 py-1 text-[10px] font-bold transition-colors ${
+                  className={`rounded-md px-2.5 py-1 text-[10.5px] font-bold transition-colors ${
                     scenario === key
                       ? 'bg-navy text-white shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
@@ -1024,19 +1073,39 @@ export function ArchitecturePage() {
               <button
                 type="button"
                 onClick={handleStopFlow}
-                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-navy bg-[#dc2626] px-3 py-1 font-display text-[11px] uppercase tracking-wide text-white shadow-chunk-sm transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-navy bg-[#dc2626] px-4 py-1.5 font-display text-xs uppercase tracking-wide text-white shadow-[0_0_16px_rgba(220,38,38,0.45)] transition-transform hover:-translate-y-0.5"
               >
-                <Square size={11} fill="currentColor" /> Stop
+                <Square size={12} fill="currentColor" /> Stop Flow
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleStartFlow}
-                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-navy bg-[#1e8e5a] px-3 py-1 font-display text-[11px] uppercase tracking-wide text-white shadow-chunk-sm transition-transform hover:-translate-y-0.5"
+                className="relative inline-flex items-center gap-2 rounded-xl border-2 border-navy bg-[#1e8e5a] px-4 py-1.5 font-display text-xs uppercase tracking-wide text-white shadow-[0_0_20px_rgba(30,142,90,0.6)] ring-2 ring-[#1e8e5a]/35 transition-all hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(30,142,90,0.8)]"
               >
-                {stepIndex >= 0 ? <RotateCcw size={12} /> : <Play size={12} fill="currentColor" />}
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-80" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
+                </span>
+                {stepIndex >= 0 ? <RotateCcw size={13} /> : <Play size={13} fill="currentColor" />}
                 {stepIndex >= 0 ? 'Replay Flow' : 'Start Flow'}
               </button>
+            )}
+          </div>
+
+          {/* Right: Live Step Status or Inspect Hint */}
+          <div className="flex items-center justify-center lg:justify-end">
+            {currentStep ? (
+              <div className="flex items-center gap-1.5 rounded-full border border-[#f57c1f]/45 bg-[#fff7ed] px-3 py-1 text-[10.5px] font-semibold text-[#c2410c] shadow-sm">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#f57c1f]" />
+                <span className="truncate max-w-[340px]">
+                  Step {stepIndex + 1}/{steps.length}: {currentStep.status}
+                </span>
+              </div>
+            ) : (
+              <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-[10px] text-slate-500 lg:inline-block">
+                Click any block to inspect
+              </span>
             )}
           </div>
         </div>
@@ -1044,16 +1113,6 @@ export function ArchitecturePage() {
 
       {/* ── Full-Viewport 5-Layer Architecture Canvas ── */}
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-3 py-2.5 lg:min-h-0 lg:px-5 lg:py-2">
-        {/* Compact live status bar on <xl screens when running */}
-        {currentStep && (
-          <div className="mb-1.5 flex items-center justify-center gap-2 rounded-lg border border-[#f57c1f]/40 bg-[#fff7ed] px-3 py-1 text-[11px] font-semibold text-[#c2410c] xl:hidden">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#f57c1f]" />
-            <span>
-              Step {stepIndex + 1}/{steps.length}: {currentStep.status}
-            </span>
-          </div>
-        )}
-
         <div
           ref={diagramRef}
           className="relative flex flex-1 flex-col justify-between gap-2.5 lg:min-h-0 lg:gap-2 lg:pr-7"
@@ -1066,6 +1125,15 @@ export function ArchitecturePage() {
               height={size.h}
               viewBox={`0 0 ${size.w} ${size.h}`}
             >
+              <defs>
+                <filter id="flow-glow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="2.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
               {paths.map((p) => {
                 const isActive = p.id === activeEdgeId;
                 const isVisited = visitedEdges.has(p.id);
