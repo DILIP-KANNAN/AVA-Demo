@@ -44,10 +44,10 @@ export function Navbar() {
           ))}
           <a
             href={siteConfig.links.androidApp}
-            download="AVA.apk"
+            download="AVA-v0.1.0-release.apk"
             onClick={(e) => {
               e.preventDefault();
-              triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+              triggerDownload(siteConfig.links.androidApp, 'AVA-v0.1.0-release.apk');
             }}
             className="chunk-btn ml-3 bg-tangerine px-4 py-2 text-xs text-white"
           >
@@ -80,11 +80,11 @@ export function Navbar() {
           ))}
           <a
             href={siteConfig.links.androidApp}
-            download="AVA.apk"
+            download="AVA-v0.1.0-release.apk"
             onClick={(e) => {
               e.preventDefault();
               setOpen(false);
-              triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+              triggerDownload(siteConfig.links.androidApp, 'AVA-v0.1.0-release.apk');
             }}
             className="chunk-btn mt-2 w-full bg-tangerine text-xs text-white"
           >

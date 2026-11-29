@@ -60,10 +60,10 @@ export function Hero() {
         <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <a
             href={siteConfig.links.androidApp}
-            download="AVA.apk"
+            download="AVA-v0.1.0-release.apk"
             onClick={(e) => {
               e.preventDefault();
-              triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+              triggerDownload(siteConfig.links.androidApp, 'AVA-v0.1.0-release.apk');
             }}
             className="chunk-btn w-full bg-tangerine px-8 py-4 text-base text-white sm:w-auto"
           >

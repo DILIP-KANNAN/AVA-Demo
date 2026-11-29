@@ -483,10 +483,10 @@ export function InteractionPanel({ engine }: { engine: DemoEngine }) {
         device, files or applications. Get the real thing at the{' '}
         <a
           href={siteConfig.links.androidApp}
-          download="AVA.apk"
+          download="AVA-v0.1.0-release.apk"
           onClick={(e) => {
             e.preventDefault();
-            triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+            triggerDownload(siteConfig.links.androidApp, 'AVA-v0.1.0-release.apk');
           }}
           className="underline font-bold text-ink hover:text-teal"
         >

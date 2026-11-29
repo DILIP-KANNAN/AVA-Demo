@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Smartphone, CheckCircle, X } from 'lucide-react';
 import { siteConfig } from '@/config/siteConfig';
 
-export function triggerDownload(url: string = siteConfig.links.androidApp, filename: string = 'AVA.apk') {
+export function triggerDownload(url: string = siteConfig.links.androidApp, filename: string = 'AVA-v0.1.0-release.apk') {
   const link = document.createElement('a');
   link.href = url;
   link.setAttribute('download', filename);
@@ -23,7 +23,7 @@ export function triggerDownload(url: string = siteConfig.links.androidApp, filen
 
 export function DownloadToast() {
   const [visible, setVisible] = useState(false);
-  const [filename, setFilename] = useState('AVA.apk');
+  const [filename, setFilename] = useState('AVA-v0.1.0-release.apk');
 
   useEffect(() => {
     const handler = (e: Event) => {

@@ -68,10 +68,10 @@ export function ShowcaseSection() {
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a
             href={siteConfig.links.androidApp}
-            download="AVA.apk"
+            download="AVA-v0.1.0-release.apk"
             onClick={(e) => {
               e.preventDefault();
-              triggerDownload(siteConfig.links.androidApp, 'AVA.apk');
+              triggerDownload(siteConfig.links.androidApp, 'AVA-v0.1.0-release.apk');
             }}
             className="chunk-btn bg-navy px-8 py-4 text-sm text-cream-100"
           >
